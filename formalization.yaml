@@ -1,18 +1,18 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: "v0.4"
+
 project:
   name: "Disproof of Kamenetsky's Conjecture on OEIS A173419"
   description: >-
-    Self-contained pure-Init Lean 4.35.0 kernel proof refuting Dmitry Kamenetsky's
-    2019 conjecture on OEIS A173419 (that straight-line arithmetic complexity satisfies
-    a(p) >= a(p - 1) for every prime p), certifying Rosario Patane's smallest
-    counterexample p = 3359 with a(3359) = 7 < 8 = a(3358).
+    Self-contained pure-Init Lean 4.35.0 kernel proof refuting Dmitry Kamenetsky's 2019 conjecture on OEIS A173419 (that straight-line arithmetic complexity satisfies a(p) >= a(p - 1) for every prime p), certifying Rosario Patane's smallest counterexample p = 3359 with a(3359) = 7 < 8 = a(3358).
   authors:
     - name: "77ig"
       github: "77ig"
+  license: "MIT"
   responsible_maintainers:
     - name: "77ig"
       github: "77ig"
-  license: "MIT"
+
 classification:
   arxiv:
     - "math.NT"
@@ -20,20 +20,27 @@ classification:
   msc2020:
     - "11Y16"
     - "11A41"
+
 sources:
   - title: "Disproof of Kamenetsky's conjecture on straight-line arithmetic complexity of primes (OEIS A173419)"
     authors:
       - name: "Rosario Patane"
     id: "arXiv:2609.28512"
     type: "paper"
+    relationship: "formalizes"
   - title: "OEIS A173419: Minimum number of additions, subtractions, and multiplications needed to compute n starting from 1"
     id: "https://oeis.org/A173419"
     type: "web post"
-    contributors:
-      - name: "Charles R. Greathouse IV"
-        role: "sequence-author"
-      - name: "Dmitry Kamenetsky"
-        role: "conjecture-proposer"
-alignment:
-  - informal: "Counterexample prime p = 3359 with a(3359) = 7 < 8 = a(3358), refuting forall prime p, a(p) >= a(p - 1)"
-    formal: "disproof"
+    relationship: "background"
+
+status:
+  scope: >-
+    Complete formalization of the disproof via p = 3359 with a(3359) = 7 < 8 = a(3358) using only Init.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+  review:
+    status: "self-assessed"
+    reviewers:
+      - "77ig"
+    notes: "Compiled cleanly under Lean 4.35.0 (Init only) and verified with leanchecker."
