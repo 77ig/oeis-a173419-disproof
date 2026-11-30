@@ -39,8 +39,14 @@ status:
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Quot.sound", "Classical.choice"]
-  review:
-    status: "self-assessed"
-    reviewers:
-      - "77ig"
-    notes: "Compiled cleanly under Lean 4.35.0 (Init only) and verified with leanchecker."
+
+automation:
+  methods:
+    - method: "agent"
+      notes: "Automated formalization and proof search under human maintainer supervision, mechanically verified across Lean 4.35.0 and independent kernel checkers."
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "77ig"
+  notes: "Compiled cleanly under Lean 4.35.0 (Init only) and verified with leanchecker."

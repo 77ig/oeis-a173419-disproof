@@ -43,45 +43,32 @@ This file formalizes `A173419` and states the disproof of Kamenetsky's conjectur
 @[expose] public def IsA173419 (n m : Nat) : Prop :=
   HasComputation m (n : Int) ∧ ∀ k : Nat, HasComputation k (n : Int) → m ≤ k
 
-private theorem hasComputation_nat (n : Nat) : ∃ m : Nat, HasComputation m (n : Int) := by
-  cases n with
-  | zero =>
-    refine ⟨1, fun k => if k = 0 then 1 else 0, rfl, rfl, ?_⟩
-    intro k hk1 hk2
-    have hk : k = 1 := by omega
-    subst hk
-    exact ⟨0, 0, by omega, by omega, Or.inr (Or.inl rfl)⟩
-  | succ m =>
-    refine ⟨m, fun k => (k + 1 : Int), rfl, rfl, ?_⟩
-    intro k hk1 _
-    refine ⟨k - 1, 0, by omega, by omega, Or.inl ?_⟩
-    dsimp
-    omega
+public theorem hasComputation_nat (n : Nat) : ∃ m : Nat, HasComputation m (n : Int) :=
+  Nat.casesOn (motive := fun n => ∃ m : Nat, HasComputation m (n : Int)) n
+    ⟨1, fun k => if k = 0 then (1 : Int) else 0, rfl, rfl, fun k hk1 hk2 =>
+      let hk : k = 1 := Nat.le_antisymm hk2 hk1
+      ⟨0, 0, hk1, hk1, Or.inr (Or.inl (Eq.subst (motive := fun t => (if t = 0 then (1 : Int) else 0) = (1 : Int) - 1) hk.symm rfl))⟩⟩
+    (fun m =>
+      ⟨m, fun k => Int.ofNat (k + 1), rfl, rfl, fun k hk1 _ =>
+        ⟨k - 1, 0, Nat.sub_lt hk1 (Nat.succ_pos 0), hk1,
+          Or.inl (congrArg (fun t => Int.ofNat (t + 1)) (Nat.sub_add_cancel hk1).symm)⟩⟩)
 
-private theorem exists_min_nat_le {P : Nat → Prop} :
-    ∀ d m : Nat, m ≤ d → P m → ∃ r : Nat, P r ∧ ∀ k : Nat, P k → r ≤ k := by
-  intro d
-  induction d with
-  | zero =>
-    intro m hm hpm
-    have hm0 : m = 0 := by omega
-    subst hm0
-    exact ⟨0, hpm, fun _ _ => Nat.zero_le _⟩
-  | succ d ih =>
-    intro m hm hpm
-    by_cases hex : ∃ j : Nat, j ≤ d ∧ P j
-    · obtain ⟨j, hj, hpj⟩ := hex
-      exact ih j hj hpj
-    · refine ⟨m, hpm, ?_⟩
-      intro k hpk
-      by_cases hkd : k ≤ d
-      · exact False.elim (hex ⟨k, hkd, hpk⟩)
-      · omega
+public theorem exists_min_nat_le {P : Nat → Prop} :
+    ∀ d m : Nat, m ≤ d → P m → ∃ r : Nat, P r ∧ ∀ k : Nat, P k → r ≤ k :=
+  Nat.rec (motive := fun d => ∀ m : Nat, m ≤ d → P m → ∃ r : Nat, P r ∧ ∀ k : Nat, P k → r ≤ k)
+    (fun _ hm hpm => ⟨0, Eq.subst (motive := P) (Nat.eq_zero_of_le_zero hm) hpm, fun _ _ => Nat.zero_le _⟩)
+    (fun d ih m hm hpm =>
+      Or.elim (Classical.em (∃ j : Nat, j ≤ d ∧ P j))
+        (fun h => Exists.elim h fun j h1 => ih j h1.1 h1.2)
+        (fun hex =>
+          ⟨m, hpm, fun k hpk =>
+            Or.elim (Nat.lt_or_ge k (d + 1))
+              (fun hlt => False.elim (hex ⟨k, Nat.le_of_lt_succ hlt, hpk⟩))
+              (fun hge => Nat.le_trans hm hge)⟩))
 
 /-- Every natural number `n` has a well-defined minimum straight-line program length. -/
-public theorem exists_isA173419 (n : Nat) : ∃ m : Nat, IsA173419 n m := by
-  obtain ⟨m, hm⟩ := hasComputation_nat n
-  exact exists_min_nat_le m m (Nat.le_refl m) hm
+public theorem exists_isA173419 (n : Nat) : ∃ m : Nat, IsA173419 n m :=
+  Exists.elim (hasComputation_nat n) fun m hm => exists_min_nat_le m m (Nat.le_refl m) hm
 
 /-- OEIS A173419: the minimum number of addition, subtraction, or multiplication steps
     required to compute `n` starting from `1`. -/
