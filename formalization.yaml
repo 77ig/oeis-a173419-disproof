@@ -1,0 +1,39 @@
+version: "v0.4"
+project:
+  name: "Disproof of Kamenetsky's Conjecture on OEIS A173419"
+  description: >-
+    Self-contained pure-Init Lean 4.35.0 kernel proof refuting Dmitry Kamenetsky's
+    2019 conjecture on OEIS A173419 (that straight-line arithmetic complexity satisfies
+    a(p) >= a(p - 1) for every prime p), certifying Rosario Patane's smallest
+    counterexample p = 3359 with a(3359) = 7 < 8 = a(3358).
+  authors:
+    - name: "77ig"
+      github: "77ig"
+  responsible_maintainers:
+    - name: "77ig"
+      github: "77ig"
+  license: "MIT"
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.CO"
+  msc2020:
+    - "11Y16"
+    - "11A41"
+sources:
+  - title: "Disproof of Kamenetsky's conjecture on straight-line arithmetic complexity of primes (OEIS A173419)"
+    authors:
+      - name: "Rosario Patane"
+    id: "arXiv:2609.28512"
+    type: "paper"
+  - title: "OEIS A173419: Minimum number of additions, subtractions, and multiplications needed to compute n starting from 1"
+    id: "https://oeis.org/A173419"
+    type: "web post"
+    contributors:
+      - name: "Charles R. Greathouse IV"
+        role: "sequence-author"
+      - name: "Dmitry Kamenetsky"
+        role: "conjecture-proposer"
+alignment:
+  - informal: "Counterexample prime p = 3359 with a(3359) = 7 < 8 = a(3358), refuting forall prime p, a(p) >= a(p - 1)"
+    formal: "disproof"
